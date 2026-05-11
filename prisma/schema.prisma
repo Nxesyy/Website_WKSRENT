@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  OWNER
+  ADMIN
+}
+
+enum BookingStatus {
+  WAITING_PAYMENT
+  PAID
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  spaces    Space[]  @relation("OwnerSpaces")
+  bookings  Booking[]
+}
+
+model Space {
+  id             Int       @id @default(autoincrement())
+  name           String
+  type           String
+  capacity       Int
+  pricePerHour   Int
+  ownerId        Int
+  createdAt      DateTime  @default(now())
+
+  owner          User      @relation("OwnerSpaces", fields: [ownerId], references: [id])
+  timeSlots      TimeSlot[]
+  bookings       Booking[]
+}
+
+model TimeSlot {
+  id          Int      @id @default(autoincrement())
+  spaceId     Int
+  date        DateTime
+  startTime   String
+  endTime     String
+  isAvailable Boolean  @default(true)
+
+  space       Space    @relation(fields: [spaceId], references: [id])
+  booking     Booking?
+}
+
+model Booking {
+  id          Int            @id @default(autoincrement())
+  userId      Int
+  spaceId     Int
+  slotId      Int @unique
+  totalPrice  Int
+  status      BookingStatus  @default(WAITING_PAYMENT)
+  createdAt   DateTime       @default(now())
+
+  user        User           @relation(fields: [userId], references: [id])
+  space       Space          @relation(fields: [spaceId], references: [id])
+  slot        TimeSlot       @relation(fields: [slotId], references: [id])
+  payment     Payment?
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  bookingId     Int      @unique
+  amount        Int
+  paymentProof  String
+  status        String   @default("pending")
+  paidAt        DateTime?
+
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+}
