@@ -84,6 +84,10 @@ export class AuthService {
       throw new UnauthorizedException('Email tidak ditemukan');
     }
 
+    if (!user.isActive) {
+      throw new UnauthorizedException('Akun Anda dinonaktifkan. Silakan hubungi admin.');
+    }
+
     const isPasswordValid = await bcrypt.compare(
       password,
       user.password,
@@ -104,9 +108,8 @@ export class AuthService {
 
     const payload = {
       id: user.id,
-      name: user.name,
-      role: user.role,
       email: user.email,
+      role: user.role,
     };
 
     const access_token = await this.jwtService.signAsync(

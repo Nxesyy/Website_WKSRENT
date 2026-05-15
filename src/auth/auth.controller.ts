@@ -1,30 +1,23 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UsePipes, ValidationPipe, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UsePipes, ValidationPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import FormatValidation from 'src/helper/validation-format';
 import { RegisterDto } from './dto/register.dto';
-import { AuthGuard } from '@nestjs/passport';
-import { RoleGuard, Roles } from 'src/helper/role-guard';
 import { LoginDto } from './dto/login.dto';
-
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @UsePipes(new ValidationPipe({exceptionFactory: FormatValidation}))
-  @UseGuards(AuthGuard('jwt'), RoleGuard)
-  @Roles('ADMIN')
-  register(@Body() register: RegisterDto) {
-    return this.authService.registerUser(register);
+  @UsePipes(new ValidationPipe({ exceptionFactory: FormatValidation }))
+  register(@Body() registerDto: RegisterDto) {
+    return this.authService.registerUser(registerDto);
   }
 
   @Post('register-owner')
-  @UsePipes(new ValidationPipe({exceptionFactory: FormatValidation}))
-  @UseGuards(AuthGuard('jwt'), RoleGuard)
-  @Roles('ADMIN')
-  registerOwner(@Body() register: RegisterDto) {
-    return this.authService.registerOwner(register);
+  @UsePipes(new ValidationPipe({ exceptionFactory: FormatValidation }))
+  registerOwner(@Body() registerDto: RegisterDto) {
+    return this.authService.registerOwner(registerDto);
   }
 
   @Post('login')
@@ -32,5 +25,4 @@ export class AuthController {
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
   }
-
 }

@@ -17,6 +17,7 @@ enum Role {
   USER
   OWNER
   ADMIN
+  ROOT
 }
 
 enum BookingStatus {
@@ -32,62 +33,58 @@ model User {
   name      String
   email     String   @unique
   password  String
-  phone     String
+  phone     String?
   role      Role     @default(USER)
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  spaces    Space[]  @relation("OwnerSpaces")
-  bookings  Booking[]
+  spaces   Space[]
+  bookings Booking[]
 }
 
 model Space {
-  id             Int       @id @default(autoincrement())
-  name           String
-  type           String
-  capacity       Int
-  pricePerHour   Int
-  ownerId        Int
-  createdAt      DateTime  @default(now())
+  id           Int      @id @default(autoincrement())
+  name         String
+  description  String?
+  type         String
+  capacity     Int
+  pricePerHour Int
+  location     String
+  openTime     String   @default("08:00")
+  closeTime    String   @default("22:00")
+  imageUrl     String?
+  isActive     Boolean  @default(true)
+  ownerId      Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  owner          User      @relation("OwnerSpaces", fields: [ownerId], references: [id])
-  timeSlots      TimeSlot[]
-  bookings       Booking[]
-}
-
-model TimeSlot {
-  id          Int      @id @default(autoincrement())
-  spaceId     Int
-  date        DateTime
-  startTime   String
-  endTime     String
-  isAvailable Boolean  @default(true)
-
-  space       Space    @relation(fields: [spaceId], references: [id])
-  booking     Booking?
+  owner    User      @relation(fields: [ownerId], references: [id])
+  bookings Booking[]
 }
 
 model Booking {
-  id          Int            @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
   userId      Int
   spaceId     Int
-  slotId      Int @unique
+  bookingDate DateTime
+  startTime   String
+  endTime     String
   totalPrice  Int
-  status      BookingStatus  @default(WAITING_PAYMENT)
-  createdAt   DateTime       @default(now())
+  status      BookingStatus @default(WAITING_PAYMENT)
+  createdAt   DateTime      @default(now())
 
-  user        User           @relation(fields: [userId], references: [id])
-  space       Space          @relation(fields: [spaceId], references: [id])
-  slot        TimeSlot       @relation(fields: [slotId], references: [id])
-  payment     Payment?
+  user    User     @relation(fields: [userId], references: [id])
+  space   Space    @relation(fields: [spaceId], references: [id])
+  payment Payment?
 }
 
 model Payment {
-  id            Int      @id @default(autoincrement())
-  bookingId     Int      @unique
-  amount        Int
-  paymentProof  String
-  status        String   @default("pending")
-  paidAt        DateTime?
+  id           Int       @id @default(autoincrement())
+  bookingId    Int       @unique
+  amount       Int
+  paymentProof String
+  status       String    @default("pending")
+  paidAt       DateTime?
 
-  booking       Booking  @relation(fields: [bookingId], references: [id])
+  booking Booking @relation(fields: [bookingId], references: [id])
 }

@@ -6,7 +6,7 @@ import { ConfigService } from "@nestjs/config"
 
 type payload = {
     id: number
-    name: string
+    email: string
     role: string
 }
 
