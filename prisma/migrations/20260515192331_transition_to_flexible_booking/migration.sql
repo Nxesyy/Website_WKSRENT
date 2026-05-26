@@ -9,19 +9,19 @@
 
 */
 -- DropForeignKey
-ALTER TABLE `booking` DROP FOREIGN KEY `Booking_slotId_fkey`;
+ALTER TABLE `Booking` DROP FOREIGN KEY `Booking_slotId_fkey`;
 
 -- DropForeignKey
-ALTER TABLE `timeslot` DROP FOREIGN KEY `TimeSlot_spaceId_fkey`;
+ALTER TABLE `TimeSlot` DROP FOREIGN KEY `TimeSlot_spaceId_fkey`;
 
 -- DropIndex
-DROP INDEX `Booking_slotId_key` ON `booking`;
+DROP INDEX `Booking_slotId_key` ON `Booking`;
 
 -- AlterTable
-ALTER TABLE `booking` DROP COLUMN `slotId`,
+ALTER TABLE `Booking` DROP COLUMN `slotId`,
     ADD COLUMN `bookingDate` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     ADD COLUMN `endTime` VARCHAR(191) NOT NULL DEFAULT '00:00',
     ADD COLUMN `startTime` VARCHAR(191) NOT NULL DEFAULT '00:00';
 
 -- DropTable
-DROP TABLE `timeslot`;
+DROP TABLE `TimeSlot`;

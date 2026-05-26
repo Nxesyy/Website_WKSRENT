@@ -6,7 +6,7 @@
 
 */
 -- AlterTable
-ALTER TABLE `space` DROP COLUMN `updateAt`,
+ALTER TABLE `Space` DROP COLUMN `updateAt`,
     ADD COLUMN `closeTime` VARCHAR(191) NOT NULL DEFAULT '22:00',
     ADD COLUMN `description` VARCHAR(191) NULL,
     ADD COLUMN `imageUrl` VARCHAR(191) NULL,

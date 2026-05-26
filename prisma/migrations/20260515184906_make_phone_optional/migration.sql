@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `user` MODIFY `phone` VARCHAR(191) NULL;
+ALTER TABLE `User` MODIFY `phone` VARCHAR(191) NULL;
