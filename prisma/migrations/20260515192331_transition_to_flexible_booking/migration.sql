@@ -19,9 +19,9 @@ DROP INDEX `Booking_slotId_key` ON `booking`;
 
 -- AlterTable
 ALTER TABLE `booking` DROP COLUMN `slotId`,
-    ADD COLUMN `bookingDate` DATETIME(3) NOT NULL,
-    ADD COLUMN `endTime` VARCHAR(191) NOT NULL,
-    ADD COLUMN `startTime` VARCHAR(191) NOT NULL;
+    ADD COLUMN `bookingDate` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    ADD COLUMN `endTime` VARCHAR(191) NOT NULL DEFAULT '00:00',
+    ADD COLUMN `startTime` VARCHAR(191) NOT NULL DEFAULT '00:00';
 
 -- DropTable
 DROP TABLE `timeslot`;
